@@ -1,197 +1,616 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8" />
-<title>영단어 시험</title>
-<style>
-    body { 
-        font-family: Arial, sans-serif; 
-        padding: 20px; 
-        max-width: 600px; 
-        margin: auto; 
-        text-align: center;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>동아리 신청 명단 정리</title>
+  <style>
+    :root {
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
     }
-    h1, h2 { color: #333; }
-    input, button { padding: 10px; font-size: 16px; margin: 5px; }
-    button { cursor: pointer; border: none; background-color: #007bff; color: white; border-radius: 4px; }
-    button:hover { background-color: #0056b3; }
-    table { border-collapse: collapse; margin: 20px auto; width: 100%; }
-    th, td { border: 1px solid #ccc; padding: 10px; text-align: center; font-size: 16px; }
-    #quizStatus { font-size: 20px; margin-bottom: 10px; }
-    #quizWord { font-size: 28px; margin: 15px 0; font-weight: bold; }
-    #feedback { font-size: 20px; transition: transform 0.3s ease; }
-    .correct { color: green; transform: scale(1.1); }
-    .wrong { color: red; transform: scale(1.1); }
-    #score { font-size: 22px; font-weight: bold; margin-bottom: 10px; }
-    #wrongList td { padding: 8px; }
-    #wrongList tr:nth-child(even) { background-color: #f9f9f9; }
-</style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 0;
+      padding: 32px 16px 40px;
+      color: var(--text);
+      background: radial-gradient(circle at top, #eef2ff 0, #f9fafb 40%, #f3f4f6 100%);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow:
+        0 18px 45px rgba(15, 23, 42, 0.12),
+        0 1px 0 rgba(255, 255, 255, 0.5) inset;
+      padding: 22px 22px 24px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      background: rgba(37, 99, 235, 0.04);
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+
+    .subTitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .section {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(156, 163, 175, 0.45);
+    }
+
+    .section:first-of-type {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .section h2 {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #111827;
+    }
+
+    .section h2 span {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: #4b5563;
+      background: #f9fafb;
+    }
+
+    .field {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 10px 12px 12px;
+      border: 1px solid rgba(209, 213, 219, 0.9);
+    }
+
+    .field + .field {
+      margin-top: 10px;
+    }
+
+    .field label {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .field label span {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      resize: vertical;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background: #fff;
+      line-height: 1.35;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    textarea::placeholder {
+      color: #9ca3af;
+    }
+
+    textarea:focus {
+      border-color: rgba(37, 99, 235, 0.7);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3);
+      background: #ffffff;
+    }
+
+    button {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      letter-spacing: -0.01em;
+      box-shadow:
+        0 10px 25px rgba(37, 99, 235, 0.35),
+        0 0 0 1px rgba(15, 23, 42, 0.06);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease, background-position 0.1s ease;
+      background-size: 140% 140%;
+      background-position: 0 0;
+    }
+
+    button:hover {
+      filter: brightness(1.02);
+      transform: translateY(-0.5px);
+      background-position: 10% 0;
+      box-shadow:
+        0 14px 30px rgba(37, 99, 235, 0.42),
+        0 0 0 1px rgba(15, 23, 42, 0.05);
+    }
+
+    button:active {
+      transform: translateY(0.5px);
+      box-shadow:
+        0 6px 18px rgba(37, 99, 235, 0.45),
+        0 0 0 1px rgba(15, 23, 42, 0.06);
+    }
+
+    .actionBar {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 6px;
+    }
+
+    .resultsGrid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 14px;
+      align-items: stretch;
+    }
+
+    .resultBlock {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 8px 9px 9px;
+      border: 1px solid rgba(209, 213, 219, 0.9);
+      min-width: 0;
+    }
+
+    .yearTitle {
+      font-size: 12px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #4b5563;
+    }
+
+    .resultRow {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .resultRow textarea {
+      min-height: 200px;
+      width: 100%;
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      background: #ffffff;
+    }
+
+    .copyBtn {
+      background: #111827;
+      flex: 0 0 auto;
+      width: 100%;
+      padding: 10px 11px;
+      white-space: nowrap;
+      font-size: 12px;
+      box-shadow:
+        0 8px 18px rgba(15, 23, 42, 0.4),
+        0 0 0 1px rgba(15, 23, 42, 0.5);
+    }
+
+    .copyBtn:hover {
+      filter: brightness(1.03);
+      box-shadow:
+        0 11px 22px rgba(15, 23, 42, 0.55),
+        0 0 0 1px rgba(15, 23, 42, 0.6);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .status {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      text-align: center;
+      min-height: 16px;
+    }
+
+    .status::before {
+      content: '●';
+      font-size: 7px;
+      margin-right: 4px;
+      color: #9ca3af;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 900px) {
+      .resultsGrid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 20px 10px 26px;
+      }
+      .container {
+        padding: 16px 14px 18px;
+        border-radius: 14px;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .resultRow {
+        flex-direction: column;
+      }
+    }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <h1>동아리 신청 명단 정리</h1>
 
-<h1>영단어 입력</h1>
+    <div class="section field">
+      <label for="intranetInput">인트라넷 데이터 붙여넣기</label>
+      <textarea id="intranetInput" placeholder="탭 또는 ` / ` 또는 2칸 이상 공백 구분: 위치 / 타임 / 공백 / 학년 / 이름 / 상태"></textarea>
+      <div class="hint">상태가 `신청취소`인 행은 제외됩니다.</div>
+    </div>
 
-<input type="text" id="word" placeholder="영단어" />
-<input type="text" id="meaning" placeholder="뜻" />
-<button onclick="addWord()">추가</button>
-<button onclick="startQuiz()" id="startQuizBtn">시험 시작</button>
+    <div class="section field">
+      <label for="manualInput">수기신청 데이터 붙여넣기</label>
+      <textarea id="manualInput" placeholder="탭 또는 ` / ` 또는 2칸 이상 공백 구분: 날짜 / 학년(기수포함) / 학번 / 이름 / 기타"></textarea>
+    </div>
 
-<table id="wordList">
-    <tr><th>영단어</th><th>뜻</th></tr>
-</table>
+    <div class="actionBar">
+      <button id="startBtn" type="button">정리 시작</button>
+    </div>
+    <div id="status" class="status" aria-live="polite"></div>
 
-<div id="quizSection" style="display:none;">
-    <h2>시험</h2>
-    <div id="quizStatus"></div>
-    <div id="quizWord"></div>
-    <input type="text" id="answerInput" placeholder="뜻을 입력하세요" />
-    <button onclick="submitAnswer()">제출</button>
-    <div id="feedback" style="margin-top:10px; font-weight:bold;"></div>
-</div>
+    <div class="section">
+      <h2>기능 1: 인트라넷 + 수기신청 합치기</h2>
+      <div class="resultsGrid">
+        <div class="resultBlock">
+          <div class="yearTitle">1학년</div>
+          <div class="resultRow">
+            <textarea id="feature1_1" readonly></textarea>
+            <button class="copyBtn" type="button" data-copy-target="feature1_1">복사</button>
+          </div>
+        </div>
+        <div class="resultBlock">
+          <div class="yearTitle">2학년</div>
+          <div class="resultRow">
+            <textarea id="feature1_2" readonly></textarea>
+            <button class="copyBtn" type="button" data-copy-target="feature1_2">복사</button>
+          </div>
+        </div>
+        <div class="resultBlock">
+          <div class="yearTitle">3학년</div>
+          <div class="resultRow">
+            <textarea id="feature1_3" readonly></textarea>
+            <button class="copyBtn" type="button" data-copy-target="feature1_3">복사</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
-<div id="result" style="display:none;">
-    <h2>시험 결과</h2>
-    <div id="score"></div>
-    <table id="wrongList">
-        <tr><th>영단어</th><th>정답</th><th>입력한 답</th></tr>
-    </table>
-    <button onclick="restart()">다시 시험 보기</button>
-</div>
+    <div class="section">
+      <h2>기능 2: 수기신청만 정리</h2>
+      <div class="resultsGrid">
+        <div class="resultBlock">
+          <div class="yearTitle">1학년</div>
+          <div class="resultRow">
+            <textarea id="feature2_1" readonly></textarea>
+            <button class="copyBtn" type="button" data-copy-target="feature2_1">복사</button>
+          </div>
+        </div>
+        <div class="resultBlock">
+          <div class="yearTitle">2학년</div>
+          <div class="resultRow">
+            <textarea id="feature2_2" readonly></textarea>
+            <button class="copyBtn" type="button" data-copy-target="feature2_2">복사</button>
+          </div>
+        </div>
+        <div class="resultBlock">
+          <div class="yearTitle">3학년</div>
+          <div class="resultRow">
+            <textarea id="feature2_3" readonly></textarea>
+            <button class="copyBtn" type="button" data-copy-target="feature2_3">복사</button>
+          </div>
+        </div>
+      </div>
+      <div class="hint">출력 형식: `이름 (학번)`</div>
+    </div>
+  </div>
 
-<script>
-let words = [];
-let quizWords = [];
-let currentIndex = 0;
-let correctCount = 0;
-let wrongAnswers = [];
+  <script>
+    const intranetInput = document.getElementById('intranetInput');
+    const manualInput = document.getElementById('manualInput');
+    const statusEl = document.getElementById('status');
 
-// 단어 추가
-function addWord() {
-    const wordInput = document.getElementById('word');
-    const meaningInput = document.getElementById('meaning');
-    const word = wordInput.value.trim();
-    const meaning = meaningInput.value.trim();
+    document.getElementById('startBtn').addEventListener('click', () => {
+      const intranetText = intranetInput.value || '';
+      const manualText = manualInput.value || '';
 
-    if(word && meaning) {
-        words.push({word, meaning});
-        renderTable();
-        wordInput.value = '';
-        meaningInput.value = '';
-    } else {
-        alert("영단어와 뜻을 모두 입력하세요!");
-    }
-}
+      const feature1 = computeFeature1(intranetText, manualText);
+      setFeature1Textareas(feature1);
 
-// 단어 목록 표시
-function renderTable() {
-    const table = document.getElementById('wordList');
-    table.innerHTML = '<tr><th>영단어</th><th>뜻</th></tr>';
-    words.forEach(item => {
-        table.innerHTML += `<tr><td>${item.word}</td><td>${item.meaning}</td></tr>`;
+      const feature2 = computeFeature2(manualText, intranetText);
+      setFeature2Textareas(feature2);
+
+      const total1 = feature1[1].length + feature1[2].length + feature1[3].length;
+      const total2 = feature2[1].length + feature2[2].length + feature2[3].length;
+      statusEl.textContent = `정리 완료 (기능1: ${total1}명, 기능2: ${total2}명)`;
     });
-}
 
-// 시험 시작
-function startQuiz() {
-    if (words.length === 0) {
-        alert("단어를 먼저 입력하세요!");
-        return;
-    }
-    // 단어 순서 랜덤 섞기
-    quizWords = [...words].sort(() => Math.random() - 0.5);
-    currentIndex = 0;
-    correctCount = 0;
-    wrongAnswers = [];
+    document.addEventListener('click', async (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.copyBtn') : null;
+      if (!btn) return;
 
-    // 입력창과 목록 숨기기
-    document.querySelector('h1').style.display = 'none';
-    document.getElementById('word').style.display = 'none';
-    document.getElementById('meaning').style.display = 'none';
-    document.getElementById('startQuizBtn').style.display = 'none';
-    document.getElementById('wordList').style.display = 'none';
-    document.querySelector('button[onclick="addWord()"]').style.display = 'none';
+      const targetId = btn.getAttribute('data-copy-target');
+      const ta = document.getElementById(targetId);
+      if (!ta) return;
 
-    document.getElementById('quizSection').style.display = 'block';
-    document.getElementById('result').style.display = 'none';
-    renderQuiz();
-}
-
-// 시험 문제 출력
-function renderQuiz() {
-    document.getElementById('quizStatus').textContent = `문제 ${currentIndex + 1} / ${quizWords.length}`;
-    document.getElementById('quizWord').textContent = quizWords[currentIndex].word;
-    document.getElementById('answerInput').value = '';
-    document.getElementById('feedback').textContent = '';
-    document.getElementById('feedback').className = '';
-    document.getElementById('answerInput').focus();
-}
-
-// 답 제출
-function submitAnswer() {
-    const answerInput = document.getElementById('answerInput');
-    const userAnswer = answerInput.value.trim();
-    const correctAnswer = quizWords[currentIndex].meaning;
-    const feedback = document.getElementById('feedback');
-
-    if(userAnswer === '') {
-        alert("뜻을 입력하세요!");
-        return;
-    }
-
-    if(userAnswer === correctAnswer) {
-        correctCount++;
-        feedback.textContent = '정답! 🎉';
-        feedback.className = 'correct';
-    } else {
-        wrongAnswers.push({
-            word: quizWords[currentIndex].word,
-            correct: correctAnswer,
-            user: userAnswer
-        });
-        feedback.textContent = `오답! 정답은: ${correctAnswer}`;
-        feedback.className = 'wrong';
-    }
-
-    currentIndex++;
-    if(currentIndex < quizWords.length) {
-        setTimeout(renderQuiz, 1000);
-    } else {
-        setTimeout(showResult, 1000);
-    }
-}
-
-// 결과 표시
-function showResult() {
-    document.getElementById('quizSection').style.display = 'none';
-    document.getElementById('result').style.display = 'block';
-
-    const scorePercent = Math.round((correctCount / quizWords.length) * 100);
-    document.getElementById('score').textContent = `정답률: ${scorePercent}% (${correctCount} / ${quizWords.length})`;
-
-    const wrongListTable = document.getElementById('wrongList');
-    wrongListTable.innerHTML = '<tr><th>영단어</th><th>정답</th><th>입력한 답</th></tr>';
-    wrongAnswers.forEach(item => {
-        wrongListTable.innerHTML += `<tr><td>${item.word}</td><td>${item.correct}</td><td>${item.user}</td></tr>`;
+      const ok = await copyToClipboard(ta.value || '');
+      const prev = btn.textContent;
+      btn.textContent = ok ? '복사완료' : '복사실패';
+      setTimeout(() => (btn.textContent = prev), 1100);
     });
-}
 
-// 시험 다시 시작
-function restart() {
-    document.getElementById('result').style.display = 'none';
-    document.querySelector('h1').style.display = 'block';
-    document.getElementById('word').style.display = 'inline-block';
-    document.getElementById('meaning').style.display = 'inline-block';
-    document.getElementById('startQuizBtn').style.display = 'inline-block';
-    document.getElementById('wordList').style.display = 'table';
-    document.querySelector('button[onclick="addWord()"]').style.display = 'inline-block';
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
 
-    quizWords = [];
-    currentIndex = 0;
-    correctCount = 0;
-    wrongAnswers = [];
-    renderTable();
-}
-</script>
+      // Fallback for older browsers / non-HTTPS
+      try {
+        const tmp = document.createElement('textarea');
+        tmp.value = text;
+        tmp.style.position = 'fixed';
+        tmp.style.left = '-9999px';
+        tmp.style.top = '0';
+        document.body.appendChild(tmp);
+        tmp.focus();
+        tmp.select();
+        const success = document.execCommand('copy');
+        document.body.removeChild(tmp);
+        return !!success;
+      } catch (_) {
+        return false;
+      }
+    }
 
+    function setFeature1Textareas(result) {
+      document.getElementById('feature1_1').value = result[1].join('\n');
+      document.getElementById('feature1_2').value = result[2].join('\n');
+      document.getElementById('feature1_3').value = result[3].join('\n');
+    }
+
+    function setFeature2Textareas(result) {
+      document.getElementById('feature2_1').value = result[1].map(x => `${x.name} (${x.id})`).join('\n');
+      document.getElementById('feature2_2').value = result[2].map(x => `${x.name} (${x.id})`).join('\n');
+      document.getElementById('feature2_3').value = result[3].map(x => `${x.name} (${x.id})`).join('\n');
+    }
+
+    function computeFeature1(intranetText, manualText) {
+      // 결과: {1:[name...], 2:[name...], 3:[name...]}
+      const finalSets = { 1: new Set(), 2: new Set(), 3: new Set() };
+
+      // 1) 수기신청 데이터 처리
+      for (const line of splitLines(manualText)) {
+        const cols = splitColumns(line);
+        // format: 날짜 / 학년(기수포함) / 학번 / 이름 / 기타
+        const year = parseYear(cols[1]);
+        if (!year) continue;
+
+        const studentId = (cols[2] || '').trim();
+        const name = normalizeName(cols[3], studentId);
+        if (!name) continue;
+
+        finalSets[year].add(name);
+      }
+
+      // 2) 인트라넷 데이터 처리
+      for (const line of splitLines(intranetText)) {
+        const cols = splitColumns(line);
+        // format: 위치 / 타임 / 공백 / 학년 / 이름 / 상태
+        const status = (cols[5] || '').trim();
+        if (status.includes('신청취소')) continue;
+
+        const year = parseYear(cols[3]);
+        if (!year) continue;
+
+        const name = normalizeName(cols[4]);
+        if (!name) continue;
+
+        // 같은 이름 반복이면 1개만 (year + name 기준)
+        finalSets[year].add(name);
+      }
+
+      // 5) 학년별 가나다순 정렬
+      const result = { 1: [], 2: [], 3: [] };
+      for (const y of [1, 2, 3]) {
+        result[y] = Array.from(finalSets[y]).sort(koreanNameCompare);
+      }
+      return result;
+    }
+
+    function intranetActiveNameIdKeys(intranetText) {
+      const keys = new Set();
+      for (const line of splitLines(intranetText)) {
+        const cols = splitColumns(line);
+        const status = (cols[5] || '').trim();
+        if (status.includes('신청취소')) continue;
+        const raw = (cols[4] || '').trim();
+        const id = extractLeadingDigits(raw);
+        const name = normalizeName(raw);
+        if (!name || !id) continue;
+        keys.add(`${name}\0${id}`);
+      }
+      return keys;
+    }
+
+    function computeFeature2(manualText, intranetText) {
+      // 결과: {1:[{id,name}...],2:[...],3:[...]}
+      // 2) 학번 기준 중복 제거
+      const byStudentId = new Map(); // id -> { year, name }
+      const intranetKeys = intranetActiveNameIdKeys(intranetText || '');
+
+      for (const line of splitLines(manualText)) {
+        const cols = splitColumns(line);
+        // format: 날짜 / 학년 / 학번 / 이름 / 기타
+        const year = parseYear(cols[1]);
+        if (!year) continue;
+
+        const studentIdRaw = (cols[2] || '').trim();
+        const id = extractLeadingDigits(studentIdRaw);
+        if (!id) continue;
+
+        const name = normalizeName(cols[3]);
+        if (!name) continue;
+
+        if (!byStudentId.has(id)) {
+          byStudentId.set(id, { year, name });
+        }
+      }
+
+      const groups = { 1: [], 2: [], 3: [] };
+      for (const [id, v] of byStudentId.entries()) {
+        groups[v.year].push({ id, name: v.name });
+      }
+
+      // 4) 이름 기준 가나다순 정렬
+      for (const y of [1, 2, 3]) {
+        groups[y].sort((a, b) => koreanNameCompare(a.name, b.name));
+      }
+
+      // 인트라넷에 신청취소가 아닌 동일 이름+학번이 있으면 2번 목록에서 제외 (1번은 변경 없음)
+      for (const y of [1, 2, 3]) {
+        groups[y] = groups[y].filter(p => !intranetKeys.has(`${p.name}\0${p.id}`));
+      }
+
+      return groups;
+    }
+
+    function splitLines(text) {
+      return (text || '')
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l.length > 0);
+    }
+
+    function splitColumns(line) {
+      // 원래는 탭 구분이지만, 사용자가 쉽게 붙여넣을 수 있도록
+      // 탭 외에도 흔한 구분자들을 자동 인식합니다.
+      // 우선순위:
+      // 1) 탭
+      // 2) ' / ' (슬래시 양옆 공백)
+      // 3) 2칸 이상 연속 공백
+      const raw = String(line || '');
+      if (raw.includes('\t')) {
+        return raw.split('\t').map(s => s.trim());
+      }
+      if (raw.includes(' / ')) {
+        return raw.split(' / ').map(s => s.trim());
+      }
+      if (/\s{2,}/.test(raw)) {
+        return raw.split(/\s{2,}/).map(s => s.trim());
+      }
+      // 마지막 fallback: 구분자 없이 한 덩어리로 처리
+      return [raw.trim()];
+    }
+
+    function parseYear(raw) {
+      if (raw == null) return null;
+      const m = String(raw).match(/([123])\s*학년/);
+      return m ? Number(m[1]) : null;
+    }
+
+    function extractLeadingDigits(raw) {
+      if (!raw) return '';
+      const m = String(raw).match(/^\s*(\d+)/);
+      return m ? m[1] : '';
+    }
+
+    function normalizeName(raw, studentId) {
+      let n = (raw == null ? '' : String(raw)).trim();
+      if (!n) return '';
+
+      if (studentId) {
+        const sid = String(studentId).trim();
+        if (sid) n = n.replace(sid, '').trim();
+      }
+
+      // name 앞에 붙은 학번(숫자/영문+숫자)을 제거
+      n = n.replace(/^\s*(?:\d+|[A-Za-z]\d+)\s*/g, '').trim();
+      n = n.replace(/^[,\s]+/g, '').trim();
+      n = n.replace(/\s+/g, ' ').trim();
+      return n;
+    }
+
+    function koreanNameCompare(a, b) {
+      return String(a).localeCompare(String(b), 'ko-KR', { sensitivity: 'variant' });
+    }
+  </script>
 </body>
 </html>
